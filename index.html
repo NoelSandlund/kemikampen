@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kemikampen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column, mobile first. The brand mark is a sugar ring (hexagon).
+   Topic colors come from lab tests: chlorophyll green, Trommer orange, oil yellow, biuret violet, vitamin blue. */
+:root{
+  --bg:#F3F6F1;--surface:#FFFFFF;--surface2:#E8EFE9;--ink:#13211D;--muted:#586A63;--line:#D3DDD5;
+  --accent:#0B7A62;--accent-ink:#FFFFFF;--accent-soft:#D6EFE5;
+  --good:#17803F;--good-soft:#DCF2E3;--bad:#B8342A;--bad-soft:#FBE2DE;--warn:#C27A0E;
+  --t-fs:#2A9455;--t-kh:#CF7A1F;--t-fe:#B08D00;--t-pr:#7451C4;--t-vm:#2A78B8;
+  --font-d:"Bricolage Grotesque",system-ui,sans-serif;--font-b:"DM Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1512;--surface:#15201C;--surface2:#1E2C27;--ink:#E7F0EB;--muted:#9AAEA5;--line:#2A3B35;
+    --accent:#3FCF9F;--accent-ink:#06261C;--accent-soft:#12372D;
+    --good:#52C788;--good-soft:#14301F;--bad:#FF8070;--bad-soft:#3A1B17;--warn:#F2B84B;
+    --t-fs:#4CC882;--t-kh:#F0993F;--t-fe:#E3BF2E;--t-pr:#A58BF0;--t-vm:#5AA9E6;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1512;--surface:#15201C;--surface2:#1E2C27;--ink:#E7F0EB;--muted:#9AAEA5;--line:#2A3B35;
+  --accent:#3FCF9F;--accent-ink:#06261C;--accent-soft:#12372D;
+  --good:#52C788;--good-soft:#14301F;--bad:#FF8070;--bad-soft:#3A1B17;--warn:#F2B84B;
+  --t-fs:#4CC882;--t-kh:#F0993F;--t-fe:#E3BF2E;--t-pr:#A58BF0;--t-vm:#5AA9E6;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:16px;line-height:1.45;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+h1,h2,h3{font-family:var(--font-d);margin:0;text-wrap:balance;line-height:1.15}
+p{margin:0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+sub{font-size:.7em;line-height:0}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.muted{color:var(--muted)}.small{font-size:13px}
+
+/* Home */
+.brand{display:flex;align-items:center;gap:14px}
+.mark{width:52px;height:52px;color:var(--accent);flex:none}
+.brand h1{font-size:clamp(32px,8vw,46px);font-weight:800;letter-spacing:-.02em}
+.brand p{color:var(--muted);font-size:14px;margin-top:2px}
+.rankbar{display:grid;gap:6px;padding:14px 16px;border-radius:16px;background:var(--surface);border:2px solid var(--line)}
+.rk{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.rk b{font-family:var(--font-d);font-size:20px}
+.rk span,.rankbar small{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.h2{font-size:20px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--surface);font-weight:500;font-size:14px}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.chip[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--surface));font-weight:700}
+.chip[aria-pressed="true"]::after{content:"✓";font-weight:800}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.mode{display:grid;grid-template-columns:48px 1fr;gap:2px 14px;text-align:left;padding:16px;border-radius:16px;border:2px solid var(--line);background:var(--surface);align-items:center}
+.mode:hover{border-color:var(--accent)}
+.mode .ic{grid-row:span 3;width:48px;height:48px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.mode svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mode h3{font-size:19px;font-weight:800}
+.mode p{font-size:14px;color:var(--muted)}
+.mode small{font-size:12px;font-weight:700;color:var(--accent)}
+.foot{font-size:12px;color:var(--muted)}
+
+/* Common */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.back{border:0;background:none;padding:10px 4px;font-weight:700;color:var(--muted);min-height:44px}
+.ttl{font-family:var(--font-d);font-weight:800;font-size:18px}
+.stats{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{padding:6px 12px;border-radius:999px;background:var(--surface2);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.hearts{color:var(--bad);letter-spacing:2px}
+.bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .2s linear}
+.bar.low>i{background:var(--bad)}
+.btn{min-height:50px;padding:12px 20px;border-radius:14px;border:2px solid var(--line);background:var(--surface);font-weight:700}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row .btn{flex:1 1 150px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tag i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.qcard{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:10px}
+.qcard h2{font-size:clamp(20px,4.6vw,24px);font-weight:600;line-height:1.25}
+.combo{justify-self:start;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:13px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;padding:13px 14px;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--surface);line-height:1.3}
+.opt b{flex:none;width:30px;height:30px;border-radius:9px;background:var(--surface2);display:grid;place-items:center;font-size:14px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{color:inherit}
+.opt.correct{border-color:var(--good);background:var(--good-soft)}
+.opt.correct b{background:var(--good);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong b{background:var(--bad);color:#fff}
+.opt.dim{opacity:.55}
+.fb{padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--surface);display:grid;gap:4px}
+.fb.ok{border-color:var(--good);background:var(--good-soft)}
+.fb.no{border-color:var(--bad);background:var(--bad-soft)}
+.fb span{color:var(--muted);font-size:14px}
+
+/* Flashcards */
+.flip{perspective:1100px;border:0;background:none;padding:0;width:100%;height:300px;text-align:center}
+.flip-in{display:block;position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.is-flipped .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;border:2px solid var(--line);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px}
+.face.back{transform:rotateY(180deg);background:color-mix(in srgb,var(--c) 10%,var(--surface));border-color:var(--c)}
+.face .big-t{font-family:var(--font-d);font-weight:800;font-size:clamp(26px,7vw,36px);line-height:1.15}
+.face .def{font-size:clamp(18px,4.6vw,22px);line-height:1.35}
+.face .hint{display:block;font-size:12px;color:var(--muted)}
+.face .big-t,.face .def{display:block;max-width:100%;overflow-wrap:anywhere}
+
+/* True or false */
+.stmt{min-height:150px;display:grid;align-content:center}
+.stmt.ok{border-color:var(--good);background:var(--good-soft)}
+.stmt.no{border-color:var(--bad);background:var(--bad-soft)}
+.stmt h2{font-weight:600}
+.tfrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tfb{min-height:64px;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px}
+.tfb.t{border-color:var(--good)}
+.tfb.f{border-color:var(--bad)}
+
+/* Match */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.col{display:flex;flex-direction:column;gap:10px}
+.tile{min-height:64px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--surface);text-align:left;font-size:14px;line-height:1.3}
+.tile.term{font-weight:700}
+.tile.sel{border-color:var(--accent);background:var(--accent-soft)}
+.tile.done{border-color:var(--good);background:var(--good-soft);opacity:.65}
+.tile.miss{border-color:var(--bad);background:var(--bad-soft);animation:shake .35s}
+
+/* Formula */
+.eq{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 12px;background:var(--surface);border:2px solid var(--line);border-radius:18px}
+.side{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.arr::before{content:"↓"}
+@media (min-width:640px){.eq{flex-direction:row;justify-content:center}.arr::before{content:"→"}}
+.slot{min-width:88px;min-height:52px;padding:8px 12px;border-radius:12px;border:2px dashed var(--line);background:var(--bg);font-weight:700;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+.slot.filled{border-style:solid;border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+.slot.ok{border-style:solid;border-color:var(--good);background:var(--good-soft);color:var(--ink)}
+.slot.bad{border-style:solid;border-color:var(--bad);background:var(--bad-soft);color:var(--ink)}
+.op{font-weight:800;color:var(--muted);font-size:22px;padding:0 2px}
+.pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.cb{min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-weight:700}
+.cb:hover:not(:disabled){border-color:var(--accent)}
+.cb:disabled{opacity:.3}
+
+/* Results */
+.result{text-align:center;padding:28px 20px;background:var(--surface);border:2px solid var(--line);border-radius:22px;display:grid;gap:10px;justify-items:center;animation:pop .35s}
+.big{font-family:var(--font-d);font-size:64px;font-weight:800;line-height:1}
+.stars{display:flex;gap:6px;color:var(--warn)}
+.stars .off{opacity:.3}
+.gain{font-weight:700;color:var(--accent)}
+.review{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.review li{display:grid;gap:2px;padding:12px 14px;border-radius:12px;background:var(--surface);border:2px solid var(--line);font-size:14px}
+.review b{color:var(--good)}
+
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes pop{from{transform:scale(.96);opacity:.5}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div id="app"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Innehåll (Enkel Kemi 7–9 del 2, Livets kemi, s. 20–35) ---------- */
+const TOPICS=[
+  {id:"fs",name:"Fotosyntes & cellandning"},
+  {id:"kh",name:"Kolhydrater"},
+  {id:"fe",name:"Fetter"},
+  {id:"pr",name:"Proteiner & enzymer"},
+  {id:"vm",name:"Vitaminer & mineraler"}
+];
+const TNAME=Object.fromEntries(TOPICS.map(t=>[t.id,t.name]));
+
+// [ämne, fråga, rätt svar, fel1, fel2, fel3, förklaring?]
+const RAW_Q=[
+["fs","Vilket grönt färgämne fångar upp solens strålar i bladen?","Klorofyll","Hemoglobin","Glukos","Gluten","Klorofyllet sitter i växternas blad."],
+["fs","Var i växten sker själva fotosyntesen?","I bladen","I rötterna","I stjälken","I fröna"],
+["fs","Vad betyder ordet ”foto” i fotosyntes?","Ljus","Sol","Sätta samman","Växt","Foto betyder ljus och syntes betyder sätta samman."],
+["fs","Vilka ämnen reagerar med varandra i fotosyntesen?","Koldioxid och vatten","Glukos och syre","Koldioxid och syre","Glukos och vatten"],
+["fs","Vilka ämnen bildas i fotosyntesen?","Druvsocker och syre","Druvsocker och koldioxid","Koldioxid och vatten","Syre och vatten"],
+["fs","Vilken energi behövs för att fotosyntesen ska kunna ske?","Energi från solens ljus","Energi från maten","Värme från marken","Energi från vattnet"],
+["fs","Vilken gas släpper växten ut när den gör fotosyntes?","Syre","Koldioxid","Kväve","Vätgas"],
+["fs","Vilken reaktionsformel stämmer för fotosyntesen?","koldioxid + vatten + solenergi → druvsocker + syre","druvsocker + syre → koldioxid + vatten + energi","koldioxid + syre + solenergi → druvsocker + vatten","druvsocker + vatten + solenergi → koldioxid + syre"],
+["fs","Vilken reaktionsformel stämmer för cellandningen?","druvsocker + syre → koldioxid + vatten + energi","koldioxid + vatten + solenergi → druvsocker + syre","druvsocker + koldioxid → syre + vatten + energi","syre + vatten → druvsocker + koldioxid + energi"],
+["fs","Vad är cellandningen en slags?","Förbränning","Fotosyntes","Koagulering","Mältning","Även växter har en egen form av cellandning."],
+["fs","Vad andas vi ut efter att cellandningen har skett i kroppen?","Koldioxid och vatten","Syre och vatten","Koldioxid och druvsocker","Syre och druvsocker"],
+["fs","Vad menas med att fotosyntesen och cellandningen samspelar?","De hänger ihop och bildar ett kretslopp","De är samma reaktion","De sker bara i bladen","De sker bara på natten"],
+["fs","Vad behöver kroppens celler syre till?","Förbränningen","Att tillverka vitaminer","Att bygga skelettet","Att lösa upp fett"],
+["fs","Vad gör vattnet i kroppen?","Fungerar som lösningsmedel och transporterar ämnen","Bygger upp musklerna","Binder syre i blodet","Ger kroppen mest energi","Vattnet reglerar också kroppstemperaturen."],
+["fs","Vad ger maten oss?","Energi och byggstenar till kroppens kemiska föreningar","Bara energi","Bara byggstenar","Syre och vatten"],
+["fs","Vad kan växten tillverka av glukos?","Andra kolhydrater, men även fetter och proteiner","Bara andra kolhydrater","Bara fetter och proteiner","Vitaminer och mineraler"],
+["fs","Vilken sockerart bildas i fotosyntesen?","Glukos","Fruktos","Sackaros","Laktos","Glukos är det kemiska namnet på druvsocker."],
+["fs","Varför säger man att växterna gör sin egen mat?","De tillverkar druvsocker i fotosyntesen","De tar upp färdigt druvsocker ur marken","De äter andra växter","De får socker direkt från solen"],
+
+["kh","I vilka tre grupper delas kolhydrater in?","Sockerarter, stärkelse och cellulosa","Sockerarter, fetter och proteiner","Glukos, fruktos och laktos","Stärkelse, cellulosa och gluten"],
+["kh","Vilka atomer bygger upp kolhydrater?","Kol, väte och syre","Kol, väte och kväve","Kol, syre och svavel","Väte, syre och fosfor"],
+["kh","Vad kallas enkla sockerarter också?","Monosackarider","Disackarider","Polysackarider","Estrar","Ordet mono betyder ett."],
+["kh","Hur många sockerringar har en disackarid?","Två","En","Tre","Många","Di betyder två."],
+["kh","Vad kallas sammansatta sockerarter som består av många sockerringar?","Polysackarider","Monosackarider","Disackarider","Aminosyror","Poly betyder många."],
+["kh","Vad är det kemiska namnet på druvsocker?","Glukos","Fruktos","Sackaros","Laktos"],
+["kh","Vad är det kemiska namnet på fruktsocker?","Fruktos","Glukos","Galaktos","Maltos"],
+["kh","Vad är det kemiska namnet på rörsocker?","Sackaros","Laktos","Maltos","Fruktos"],
+["kh","Vad är det kemiska namnet på mjölksocker?","Laktos","Sackaros","Galaktos","Maltos"],
+["kh","Vilken molekylformel har glukos, fruktos och galaktos?","C6H12O6","C12H22O11","C6H12O11","C12H12O6","De har samma molekylformel men olika strukturformler, så de får lite olika egenskaper."],
+["kh","Vilken molekylformel har sackaros?","C12H22O11","C6H12O6","C12H12O6","C6H22O11"],
+["kh","Vad är den största skillnaden mellan glukos och fruktos?","Glukos bildar en sexhörning och fruktos en femhörning","Glukos är en disackarid och fruktos en monosackarid","Glukos innehåller kväve men inte fruktos","Fruktos har fler kolatomer än glukos"],
+["kh","Varför är glukos det ämne som snabbast ger kroppen energi?","Alla andra kolhydrater måste först omvandlas till glukos","Glukos innehåller mest energi av alla ämnen","Glukos tas upp direkt genom huden","Glukos är en polysackarid"],
+["kh","Vilken sockerart är sötare än glukos och används ofta som sötningsmedel?","Fruktos","Galaktos","Laktos","Maltos"],
+["kh","Vilka två monosackarider bildar sackaros?","Glukos och fruktos","Glukos och galaktos","Två glukos","Fruktos och galaktos"],
+["kh","Vilka två monosackarider bildar laktos?","Glukos och galaktos","Glukos och fruktos","Två glukos","Fruktos och galaktos"],
+["kh","Vad består maltos av?","Två glukosmolekyler","Glukos och fruktos","Glukos och galaktos","Två fruktosmolekyler"],
+["kh","Vilka två växter används för att tillverka sackaros?","Sockerbeta och sockerrör","Potatis och ris","Vete och korn","Majs och havre"],
+["kh","Vilken sockerart bildas av stärkelse när korn gror vid öltillverkning?","Maltos","Laktos","Fruktos","Sackaros"],
+["kh","Vad innebär det att vara laktosintolerant?","Att man har svårt att bryta ner laktos eftersom man har för lite laktas","Att man inte tål gluten","Att man har för lite sackaras i tunntarmen","Att man har för mycket laktas i tunntarmen","Det kan ge diarré och magknip."],
+["kh","Vilken typ av kolhydrat är stärkelse?","Polysackarid","Monosackarid","Disackarid","Enkel sockerart"],
+["kh","Hur är stärkelse uppbyggt?","Cirka tusen glukosmolekyler i en lång kedja","Två glukosmolekyler","Flera tusen glukosmolekyler som sitter upp och ner","Cirka tusen fruktosmolekyler"],
+["kh","Varför lagrar växter stärkelse?","Som energiförråd när det är mörkt och fotosyntesen inte kan ske","För att bygga cellväggar","För att fånga solljus","För att få syre"],
+["kh","Vilket kolhydrat är vår viktigaste energikälla?","Stärkelse","Cellulosa","Fruktos","Galaktos"],
+["kh","Vilket kolhydrat är växternas byggnadsmaterial?","Cellulosa","Stärkelse","Glukos","Sackaros","Alla växters cellväggar är byggda av cellulosa."],
+["kh","Varför kan människan inte bryta ner cellulosa?","Glukosmolekylerna sitter upp och ner, så bindningarna blir särskilt starka","Cellulosa innehåller kväve","Cellulosa är en disackarid","Cellulosa löser sig i vatten"],
+["kh","Varför är det ändå bra att äta fiberrik mat?","Fibrer motionerar tarmarna, hindrar förstoppning och gör att man känner sig mätt längre","Fibrer ger oss mycket energi","Fibrer bryts ner till glukos","Fibrer ger oss vitaminer"],
+["kh","Vilka djur kan bryta ner cellulosa till glukos?","Kor, får och getter","Människor","Katter och hundar","Alla djur"],
+["kh","Vilka livsmedel är rika på stärkelse?","Potatis, ris och pasta","Smör, olja och ost","Kött, fisk och ägg","Mjölk, grädde och ost"],
+["kh","Vilket prov används för att påvisa druvsocker?","Trommers prov","Biuretprovet","Jodlösning","Saltsyra"],
+["kh","Vad används för att påvisa stärkelse?","Jodlösning","Trommers prov","Biuretprovet","Saltsyra"],
+
+["fe","Vilket näringsämne innehåller mest energi?","Fetter","Kolhydrater","Proteiner","Vitaminer","Fett innehåller dubbelt så mycket energi som kolhydrater."],
+["fe","Hur mycket energi innehåller fett jämfört med kolhydrater?","Dubbelt så mycket","Hälften så mycket","Lika mycket","Tio gånger så mycket"],
+["fe","Fett innanför huden hjälper till att…","hålla kvar värmen i kroppen","bryta ner maten","transportera syre","fånga solljus","Fettet är också en energireserv och skyddar kroppen mot slag och stötar."],
+["fe","Vad använder växter oftast som energireserv?","Stärkelse","Fett","Cellulosa","Protein"],
+["fe","Varför lagrar växter fett i sina frön?","Så att den nya plantan får energi innan den kan göra fotosyntes","För att fröet ska flyta","För att skydda fröet mot kyla","För att bilda klorofyll","Därför är nötter, mandlar och rapsfrön rika på fetter."],
+["fe","Vilken alkohol ingår i alla fetter?","Glycerol","Glykol","Etanol","Metanol"],
+["fe","Hur bildas ett fett?","En glycerolmolekyl reagerar med tre fettsyror","Tre glycerolmolekyler reagerar med en fettsyra","Glukos reagerar med tre fettsyror","Glycerol reagerar med tre aminosyror","Samtidigt bildas vatten."],
+["fe","Vad bildas samtidigt som ett fett?","Vatten","Koldioxid","Syre","Glukos"],
+["fe","Vad kallas ämnen som bildas när en alkohol och en karboxylsyra reagerar?","Estrar","Aminosyror","Kolhydrater","Enzymer","Fetter är estrar."],
+["fe","Hur många fettsyror binds till en glycerolmolekyl i ett fett?","Tre","Två","Fyra","En"],
+["fe","Vad kallas fett som kommer från växter?","Vegetabiliskt fett","Animaliskt fett","Mättat fett","Transfett"],
+["fe","Vilket av dessa är ett animaliskt fett?","Smör","Olivolja","Rapsolja","Majsolja"],
+["fe","Vilket av dessa är ett vegetabiliskt fett?","Olivolja","Smör","Ister","Talg"],
+["fe","Vad kallas ett fett som är flytande i rumstemperatur?","Olja","Ister","Talg","Smör","Ett fett som är fast i rumstemperatur kallas fett."],
+["fe","Vad gäller för mättade fettsyror?","De har bara enkelbindningar mellan kolatomerna","De har en dubbelbindning","De har flera dubbelbindningar","De har inga kolatomer"],
+["fe","Vad gäller för enkelomättade fettsyror?","De har en dubbelbindning mellan två kolatomer","De har bara enkelbindningar","De har flera dubbelbindningar","De innehåller kväve"],
+["fe","Vad gäller för fleromättade fettsyror?","De har flera dubbelbindningar mellan kolatomerna","De har bara enkelbindningar","De har en enda dubbelbindning","De har inga väteatomer"],
+["fe","Mättade fetter är ofta…","animaliska och fasta","vegetabiliska och flytande","animaliska och flytande","vegetabiliska och fasta","Smör och ost är exempel."],
+["fe","Omättade fetter är ofta…","flytande och finns oftast i växtfetter","fasta och finns i smör","fasta och finns i ister","flytande och finns bara i fisk"],
+["fe","Vilka oljor har hög halt av enkelomättade fettsyror?","Olivolja och rapsolja","Majsolja och sojaolja","Smör och ost","Kokosfett och talg","Majsolja och sojaolja har mycket fleromättade fettsyror."],
+["fe","Vad kallas de omättade fetter som är bra att äta, till exempel i fet fisk och avokado?","Omega 3-fetter","Transfetter","Mättade fetter","Estrar"],
+["fe","Vad kallas de skadliga fetter som kan finnas i chips och kakor?","Transfetter","Omega 3-fetter","Vegetabiliska fetter","Estrar"],
+["fe","Hur bildas transfetter?","När man bearbetar fetter i fabriker","När växter gör fotosyntes","När man steker ägg","När man äter för mycket fisk"],
+["fe","Vilka livsmedel är rika på omega 3-fetter?","Fet fisk, avokado och nötter","Chips, kakor och glass","Smör, ister och talg","Bröd, pasta och ris"],
+
+["pr","Vad kallas proteiner också?","Äggviteämnen","Sockerämnen","Fettämnen","Mineralämnen"],
+["pr","Vad är proteiner framför allt?","Byggmaterial åt kroppens celler och organ","Kroppens energireserv","Lösningsmedel i kroppen","Skydd mot slag och stötar"],
+["pr","Vilka delar av kroppen består av proteiner?","Muskler, hud, hår och naglar","Skelett och tänder","Fettlagret under huden","Kroppens vatten"],
+["pr","Vad kallas proteinernas byggstenar?","Aminosyror","Fettsyror","Sockerringar","Metalljoner"],
+["pr","Hur många olika aminosyror finns det?","20","9","13","4"],
+["pr","Vilka grundämnen finns i alla aminosyror?","Kol, väte, syre och kväve","Kol, väte och syre","Kol, väte, syre och fosfor","Kol, kväve, svavel och järn","Hos vissa aminosyror finns också svavel och fosfor."],
+["pr","Vad menas med essentiella aminosyror?","Aminosyror som kroppen inte kan tillverka själv och måste få via maten","Aminosyror som kroppen tillverkar själv","Aminosyror som bara finns i växter","Aminosyror som bryts ner av saltsyra","Essentiell betyder nödvändig."],
+["pr","Hur många essentiella aminosyror finns det?","Nio","Tjugo","Tretton","Fyra"],
+["pr","I vilken mat finns framför allt de essentiella aminosyrorna?","Kött, fisk och mjölkprodukter","Sallad, gurka och tomat","Potatis och ris","Frukt och bär","Därför måste vegetarianer vara noggranna med vad de äter."],
+["pr","Vad händer när ett protein koagulerar?","Kedjorna av aminosyror vecklar ut sig och fastnar på varandra, så proteinet stelnar","Proteinet bryts ner till glukos","Proteinet blir till fett","Proteinet löser sig i vatten"],
+["pr","Vad får proteiner att koagulera?","Värme","Kyla","Syre","Ljus"],
+["pr","Vilket är ett exempel på koagulering?","Äggvitan blir vit när man steker ett ägg","Socker löser sig i te","Smör smälter i stekpannan","Vatten kokar"],
+["pr","Vad är gluten?","Ett protein i vete, råg och korn","En sockerart","Ett fett","Ett vitamin"],
+["pr","Vad gör gluten i bröd?","Gör att brödet jäser bättre och håller sig poröst","Gör brödet sötare","Ger brödet dess färg","Gör brödet torrare"],
+["pr","Vad heter sjukdomen som personer som inte tål gluten kan utveckla?","Celiaki","Laktosintolerans","Diabetes","Blodbrist","Den ger skador på tarmen, diarré, magont och trötthet."],
+["pr","Vilket protein i de röda blodkropparna transporterar syre och koldioxid?","Hemoglobin","Insulin","Adrenalin","Klorofyll"],
+["pr","Insulin och adrenalin är exempel på…","hormoner","enzymer","antikroppar","vitaminer"],
+["pr","Vad gör antikroppar?","Försvarar oss mot bakterier och virus","Transporterar syre","Sätter igång kemiska reaktioner","Styr kroppen med signaler"],
+["pr","Vad är enzymer?","Proteiner som fungerar som katalysatorer","Kolhydrater som ger energi","Fetter som skyddar kroppen","Mineraler som bygger skelettet"],
+["pr","Vad är en katalysator?","Något som sätter igång en reaktion utan att själv förbrukas","Något som bryts ner under reaktionen","Något som bara ger värme","Något som löser ämnen i vatten"],
+["pr","Varför behövs enzymer i kroppen?","Så att kemiska reaktioner kan ske","För att ge kroppen energi","För att bygga skelettet","För att transportera syre"],
+["pr","Vilket enzym bryter ner sackaros till glukos och fruktos?","Sackaras","Laktas","Insulin","Hemoglobin"],
+["pr","Vilket enzym saknas hos en person som är laktosintolerant?","Laktas","Sackaras","Insulin","Hemoglobin"],
+["pr","Vilket prov används för att påvisa protein?","Biuretprovet","Trommers prov","Jodlösning","Saltsyra"],
+
+["vm","Vad är vitaminer?","Organiska ämnen, alltså kolföreningar","Metalljoner","Oorganiska ämnen","Gaser i luften"],
+["vm","Varför måste vi få i oss vitaminer genom maten?","Kroppen kan inte själv tillverka vitaminer","Kroppen tillverkar för mycket vitaminer","Vitaminer bildas bara i huden","Vitaminer ger kroppen energi","D-vitamin kan dock även bildas i huden av solljus."],
+["vm","Hur många vitaminer känner man till idag?","13","9","20","4"],
+["vm","Vilka vitaminer är fettlösliga?","A-, D-, E- och K-vitamin","C- och B-vitamin","A-, B-, C- och D-vitamin","C-, D-, E- och K-vitamin"],
+["vm","Vilka vitaminer är vattenlösliga?","C-vitamin och olika B-vitaminer","A-, D-, E- och K-vitamin","A- och D-vitamin","E- och K-vitamin"],
+["vm","Vilket vitamin behövs för synen och kroppens försvar?","A-vitamin","C-vitamin","D-vitamin","K-vitamin"],
+["vm","Vilket vitamin gör skelettet starkt och kan bildas i huden av solljus?","D-vitamin","A-vitamin","C-vitamin","E-vitamin"],
+["vm","Vilket vitamin behövs för att blodet ska kunna koagulera?","K-vitamin","E-vitamin","C-vitamin","B-vitamin"],
+["vm","Vilket vitamin hjälper kroppen att ta upp järn ur maten?","C-vitamin","A-vitamin","D-vitamin","K-vitamin"],
+["vm","Var finns C-vitamin?","I frukt och grönsaker","I kött och ägg","I smör och ister","I fisk och skaldjur"],
+["vm","Vad behöver kroppen B-vitaminer till?","Att ta hand om energin i maten och bygga nya ämnen","Att få ett starkt skelett","Att kunna se","Att blodet ska stelna"],
+["vm","Varför är det ofarligt att få i sig för mycket vattenlösliga vitaminer?","De försvinner ur kroppen med urinen","De bryts ner av solljus","De lagras i skelettet","De omvandlas till fett"],
+["vm","Vilka vitaminer kan vara farliga i stora mängder?","Fettlösliga vitaminer","Vattenlösliga vitaminer","Bara C-vitamin","Inga vitaminer","Kroppen har svårt att göra sig av med fettlösliga vitaminer."],
+["vm","Vem kan behöva vitamintillskott?","Den som är gravid eller sjuk","Alla friska människor","Bara barn","Bara den som äter fett"],
+["vm","Vad är en allsidig kost?","Att man äter varierat så att man får alla nödvändiga näringsämnen","Att man bara äter frukt och grönsaker","Att man äter mycket protein","Att man tar vitamintillskott varje dag"],
+["vm","Vad är mineralämnen oftast uppbyggda av?","Metalljoner","Kolföreningar","Aminosyror","Fettsyror"],
+["vm","Hur många olika mineralämnen behöver kroppen ungefär?","Cirka 20","13","9","100"],
+["vm","Vad kallas de mineralämnen som kroppen behöver ytterst lite av?","Spårämnen","Näringsämnen","Katalysatorer","Estrar"],
+["vm","Mineralämnen hör till den…","oorganiska kemin","organiska kemin","kolkemin","biokemin"],
+["vm","Vad behövs kalcium och fosfor till?","Skelettet och tänderna","Synen","Immunförsvaret","Blodbildningen"],
+["vm","Vad behöver kroppen järn till?","Att tillverka hemoglobin i blodet","Att bygga skelettet","Att tillverka hormoner","Att bryta ner fett"],
+["vm","Vad är natrium och kalium viktiga för?","Kroppens vätskebalans och musklerna","Skelettet och tänderna","Synen","Hormontillverkningen"],
+["vm","Vad används jod till i kroppen?","Hormontillverkning","Proteintillverkning","Blodbildning","Att stärka skelettet"],
+["vm","Vad används magnesium till?","Proteintillverkning","Hormontillverkning","Blodbildning","Immunförsvaret"],
+["vm","Vilket mineralämne är, tillsammans med järn, viktigt för blodbildningen?","Koppar","Jod","Selen","Natrium"],
+["vm","Vilket spårämne är viktigt för kroppens immunförsvar?","Selen","Jod","Kalcium","Natrium"],
+["vm","Hur ser man i experimentet att en fruktsaft innehåller mycket C-vitamin?","Man måste droppa mycket jodlösning innan blandningen blir blå","Blandningen blir blå direkt","Blandningen blir röd","Blandningen blir grumlig","C-vitaminen binder jod, så blandningen blir inte blå direkt."]
+];
+const Q=RAW_Q.map(r=>({t:r[0],q:r[1],a:r[2],w:[r[3],r[4],r[5]],e:r[6]||""}));
+
+// [ämne, påstående, sant?, förklaring?]
+const RAW_TF=[
+["fs","Fotosyntesen sker i växternas blad.",1],
+["fs","Vid fotosyntesen bildas koldioxid och vatten.",0,"Det bildas druvsocker och syre."],
+["fs","Cellandning är en slags förbränning.",1],
+["fs","Växter har ingen cellandning.",0,"Även växter har en egen form av cellandning."],
+["fs","Fotosyntesen behöver energi från solen.",1],
+["fs","Klorofyll är ett rött färgämne.",0,"Klorofyll är grönt."],
+["fs","Vid cellandningen andas vi ut koldioxid och vatten.",1],
+["fs","Syre behövs till förbränningen i kroppens celler.",1],
+["fs","Vatten transporterar lösta ämnen i kroppen.",1],
+["fs","Växter tillverkar druvsocker i sina rötter.",0,"Fotosyntesen sker i bladen."],
+["fs","Vattnet hjälper till att reglera kroppstemperaturen.",1],
+["fs","Maten ger oss både energi och byggstenar.",1],
+["fs","Vid fotosyntesen släpps syre ut.",1],
+["kh","Glukos är det kemiska namnet på druvsocker.",1],
+["kh","Fruktos är det kemiska namnet på rörsocker.",0,"Rörsocker heter sackaros."],
+["kh","Sackaros består av glukos och fruktos.",1],
+["kh","Laktos kallas också mjölksocker.",1],
+["kh","Maltos består av en glukos och en fruktos.",0,"Maltos består av två glukosmolekyler."],
+["kh","Stärkelse är en polysackarid.",1],
+["kh","Människan kan bryta ner cellulosa till glukos.",0,"Bindningarna i cellulosa är för starka."],
+["kh","Cellulosa är växternas byggnadsmaterial.",1],
+["kh","Glukos är en disackarid.",0,"Glukos är en monosackarid."],
+["kh","Fruktos är sötare än glukos.",1],
+["kh","Fibrer hindrar förstoppning.",1],
+["kh","Glukosmolekylen bildar en femhörning.",0,"Glukos bildar en sexhörning. Fruktos bildar en femhörning."],
+["kh","Kor kan bryta ner cellulosa.",1],
+["kh","Sackaros framställs ur sockerbeta och sockerrör.",1],
+["fe","Fetter innehåller mest energi av näringsämnena.",1],
+["fe","Fett innehåller hälften så mycket energi som kolhydrater.",0,"Fett innehåller dubbelt så mycket energi."],
+["fe","Alla fetter innehåller alkoholen glycerol.",1],
+["fe","Ett fett bildas av glycerol och tre fettsyror.",1],
+["fe","Olivolja är ett animaliskt fett.",0,"Olivolja kommer från växter."],
+["fe","Smör är ett mättat fett.",1],
+["fe","Mättade fettsyror har dubbelbindningar.",0,"De har bara enkelbindningar."],
+["fe","Transfetter är bra för kroppen.",0,"Transfetter är skadliga."],
+["fe","Omega 3-fetter finns i fet fisk.",1],
+["fe","Växter lagrar fett i sina frön.",1],
+["fe","Ett fett som är flytande i rumstemperatur kallas olja.",1],
+["fe","Fett är en energireserv för människor och djur.",1],
+["pr","Proteiner byggs upp av aminosyror.",1],
+["pr","Det finns 20 olika aminosyror.",1],
+["pr","Alla aminosyror kan kroppen tillverka själv.",0,"Nio är essentiella och måste komma med maten."],
+["pr","Hemoglobin transporterar syre i blodet.",1],
+["pr","Enzymer är en slags kolhydrater.",0,"Enzymer är proteiner."],
+["pr","Enzymer fungerar som katalysatorer.",1],
+["pr","En katalysator förbrukas i reaktionen.",0,"En katalysator förbrukas inte."],
+["pr","Antikroppar är proteiner.",1],
+["pr","Äggvita koagulerar när den värms upp.",1],
+["pr","Gluten är ett fett.",0,"Gluten är ett protein."],
+["pr","Insulin är ett hormon.",1],
+["pr","Laktas bryter ner sackaros.",0,"Laktas bryter ner laktos. Sackaras bryter ner sackaros."],
+["vm","Vitaminer är organiska ämnen.",1],
+["vm","Kroppen kan tillverka alla vitaminer själv.",0,"Vi måste få vitaminer genom maten."],
+["vm","A-, D-, E- och K-vitamin är fettlösliga.",1],
+["vm","C-vitamin är fettlösligt.",0,"C-vitamin är vattenlösligt."],
+["vm","Mineralämnen är oftast uppbyggda av metalljoner.",1],
+["vm","D-vitamin kan bildas i huden av solljus.",1],
+["vm","K-vitamin behövs för att blodet ska kunna koagulera.",1],
+["vm","Järn behövs för att tillverka hemoglobin.",1],
+["vm","Kalcium behövs för skelettet och tänderna.",1],
+["vm","Jod används vid proteintillverkning.",0,"Jod används vid hormontillverkning. Magnesium används vid proteintillverkning."],
+["vm","Spårämnen behöver kroppen i stora mängder.",0,"Spårämnen behöver kroppen ytterst lite av."],
+["vm","Kroppen behöver cirka 20 olika mineralämnen.",1],
+["vm","Det är farligt att få i sig för mycket vattenlösliga vitaminer.",0,"De försvinner ur kroppen med urinen."]
+];
+const TF=RAW_TF.map(r=>({t:r[0],s:r[1],v:!!r[2],e:r[3]||""}));
+
+// [ämne, begrepp, förklaring]
+const RAW_T=[
+["fs","Fotosyntes","Växten gör druvsocker med hjälp av solens energi"],
+["fs","Cellandning","Druvsocker och syre blir koldioxid, vatten och energi"],
+["fs","Klorofyll","Grönt färgämne som fångar upp solens strålar"],
+["fs","Glukos","Kemiska namnet på druvsocker"],
+["fs","Kretslopp","Så hänger fotosyntes och cellandning ihop"],
+["fs","Allsidig kost","Att äta varierat så att man får alla näringsämnen"],
+["kh","Monosackarid","Enkel sockerart med en sockerring"],
+["kh","Disackarid","Sammansatt sockerart med två sockerringar"],
+["kh","Polysackarid","Sammansatt sockerart med många sockerringar"],
+["kh","Fruktos","Fruktsocker med en femhörning, sötare än glukos"],
+["kh","Sackaros","Rörsocker: glukos + fruktos"],
+["kh","Laktos","Mjölksocker: glukos + galaktos"],
+["kh","Maltos","Maltsocker: två glukosmolekyler"],
+["kh","Stärkelse","Växternas energiförråd och vår viktigaste energikälla"],
+["kh","Cellulosa","Växternas byggnadsmaterial som vi inte kan bryta ner"],
+["kh","Galaktos","Enkel sockerart som bildas i däggdjurens mjölkkörtlar"],
+["kh","Fibrer","Cellulosa som motionerar tarmarna och ger mättnad"],
+["kh","Laktosintolerans","Svårt att bryta ner laktos på grund av för lite laktas"],
+["fe","Fett","Fast i rumstemperatur, till exempel smör"],
+["fe","Olja","Fett som är flytande i rumstemperatur"],
+["fe","Glycerol","Trevärd alkohol som ingår i alla fetter"],
+["fe","Fettsyra","Karboxylsyra med lång kolvätekedja"],
+["fe","Ester","Bildas när en alkohol och en karboxylsyra reagerar"],
+["fe","Mättad fettsyra","Bara enkelbindningar mellan kolatomerna"],
+["fe","Enkelomättad fettsyra","En dubbelbindning mellan två kolatomer"],
+["fe","Fleromättad fettsyra","Flera dubbelbindningar mellan kolatomerna"],
+["fe","Omega 3-fetter","Bra omättade fetter i fet fisk, avokado och nötter"],
+["fe","Transfetter","Skadliga fetter som bildas när fetter bearbetas i fabriker"],
+["fe","Vegetabiliskt fett","Fett från växter, till exempel olivolja"],
+["fe","Animaliskt fett","Fett från djur, till exempel smör och ister"],
+["pr","Protein","Byggmaterial åt kroppens celler och organ (äggviteämne)"],
+["pr","Aminosyra","Liten molekyl som bygger upp proteiner"],
+["pr","Essentiell aminosyra","En av nio aminosyror som vi måste få i oss med maten"],
+["pr","Enzym","Protein som sätter igång kemiska reaktioner i kroppen"],
+["pr","Katalysator","Sätter igång en reaktion utan att själv förbrukas"],
+["pr","Hemoglobin","Protein i röda blodkroppar som transporterar syre"],
+["pr","Hormon","Styr kroppen med signaler, till exempel insulin"],
+["pr","Antikropp","Protein som försvarar oss mot bakterier och virus"],
+["pr","Koagulera","Proteinet stelnar när det värms upp"],
+["pr","Gluten","Protein i vete, råg och korn som gör brödet poröst"],
+["pr","Celiaki","Sjukdom där man inte tål gluten och får tarmskador"],
+["pr","Sackaras","Enzym som bryter ner sackaros till glukos och fruktos"],
+["vm","Vitamin","Organiskt ämne som kroppen inte själv kan tillverka"],
+["vm","Fettlösliga vitaminer","A-, D-, E- och K-vitamin"],
+["vm","Vattenlösliga vitaminer","C-vitamin och olika B-vitaminer"],
+["vm","Mineralämne","Oorganiskt ämne, oftast uppbyggt av metalljoner"],
+["vm","Spårämne","Mineralämne som kroppen behöver ytterst lite av"],
+["vm","A-vitamin","Behövs för synen och kroppens försvar"],
+["vm","D-vitamin","Gör skelettet starkt, bildas även av solljus"],
+["vm","K-vitamin","Behövs för att blodet ska kunna koagulera"],
+["vm","C-vitamin","Hjälper kroppen att ta upp järn ur maten"],
+["vm","Järn","Behövs för att tillverka hemoglobin"],
+["vm","Kalcium","Behövs för skelettet och tänderna"],
+["vm","Jod","Används vid hormontillverkning"],
+["vm","Selen","Viktigt för immunförsvaret"],
+["vm","Magnesium","Används vid proteintillverkning"]
+];
+const TERMS=RAW_T.map(r=>({t:r[0],term:r[1],def:r[2]}));
+
+const FORMULAS=[
+ {name:"Fotosyntesen med ord",re:["koldioxid","vatten","solenergi"],pr:["druvsocker","syre"],x:["energi","fett"],hint:"Växten gör druvsocker med hjälp av solen."},
+ {name:"Cellandningen med ord",re:["druvsocker","syre"],pr:["koldioxid","vatten","energi"],x:["solenergi","fett"],hint:"Kroppen får energi av druvsocker och syre."},
+ {name:"Fotosyntesen med kemiska tecken",re:["6CO2","6H2O","solenergi"],pr:["C6H12O6","6O2"],x:["C12H22O11","energi"],hint:"Druvsocker har molekylformeln C6H12O6."},
+ {name:"Cellandningen med kemiska tecken",re:["C6H12O6","6O2"],pr:["6CO2","6H2O","energi"],x:["C12H22O11","solenergi"],hint:"Samma ämnen som i fotosyntesen, men åt andra hållet."},
+ {name:"Så bildas ett fett",re:["glycerol","3 fettsyror"],pr:["fett","vatten"],x:["3 aminosyror","glukos"],hint:"Fetter är estrar. Vatten bildas när fettsyrorna binds."}
+];
+
+/* ---------- Hjälpfunktioner ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=s=>esc(s).replace(/([A-Za-z])(\d+)/g,"$1<sub>$2</sub>");
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const mm=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+
+let mem={};
+const store={
+  load(){try{return JSON.parse(localStorage.getItem("kemikampen.v1"))||{}}catch(e){return mem}},
+  save(d){mem=d;try{localStorage.setItem("kemikampen.v1",JSON.stringify(d))}catch(e){}}
+};
+const save=Object.assign({xp:0,best:{}},store.load());
+save.best=save.best||{};
+const persist=()=>store.save(save);
+
+const RANKS=[[0,"Atom"],[80,"Molekyl"],[250,"Enzym"],[500,"Cell"],[900,"Kemist"],[1500,"Nobelpristagare"]];
+function rankInfo(xp){
+  let i=0;RANKS.forEach((r,k)=>{if(xp>=r[0])i=k});
+  const n=RANKS[i+1];
+  return {name:RANKS[i][1],next:n?n[1]:null,toNext:n?n[0]-xp:0,pct:n?(xp-RANKS[i][0])/(n[0]-RANKS[i][0]):1};
+}
+function addXp(n){
+  const before=rankInfo(save.xp).name;
+  save.xp+=Math.max(0,Math.round(n));persist();
+  const after=rankInfo(save.xp).name;
+  return {gain:Math.max(0,Math.round(n)),levelUp:after!==before?after:null};
+}
+function setBest(k,v){const o=save.best[k]||0;if(v>o){save.best[k]=v;persist();return true}return false}
+
+let sel=new Set(TOPICS.map(t=>t.id));
+const pool=arr=>arr.filter(x=>sel.has(x.t));
+
+/* ---------- Skärmhantering ---------- */
+const app=document.getElementById("app");
+const H={};let keyH=null;let TM=[],IV=[];
+const later=(f,ms)=>{const id=setTimeout(f,ms);TM.push(id);return id};
+const every=(f,ms)=>{const id=setInterval(f,ms);IV.push(id);return id};
+function begin(h,k){TM.forEach(clearTimeout);IV.forEach(clearInterval);TM=[];IV=[];for(const x in H)delete H[x];Object.assign(H,h);keyH=k||null;window.scrollTo(0,0)}
+function show(html){app.innerHTML=html}
+app.addEventListener("click",e=>{
+  const el=e.target.closest("[data-act]");
+  if(!el||el.disabled)return;
+  const f=H[el.dataset.act];if(f)f(el);
+});
+document.addEventListener("keydown",e=>{if(keyH&&!e.ctrlKey&&!e.metaKey&&!e.altKey)keyH(e)});
+
+const top=(title,right)=>`<div class="topbar"><button class="back" data-act="home">← Meny</button><span class="ttl">${title}</span><div class="stats">${right||""}</div></div>`;
+const tag=t=>`<span class="tag" style="--c:var(--t-${t})"><i></i>${esc(TNAME[t])}</span>`;
+const starSvg=on=>`<span class="${on?"":"off"}"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>`;
+const starsFor=p=>p>=.9?3:p>=.65?2:p>=.35?1:0;
+const cheer=n=>["Det sitter snart. Prova igen!","Bra start!","Riktigt bra!","Fantastiskt!"][n];
+
+function results(o){
+  const g=addXp(o.xp);
+  begin({home,again:o.again,missedAgain:o.missedAgain});
+  show(`<div class="wrap">${top(o.title)}
+  <div class="result">
+    <div class="stars" role="img" aria-label="${o.stars} av 3 stjärnor">${[0,1,2].map(i=>starSvg(i<o.stars)).join("")}</div>
+    <div class="big">${o.big}</div>
+    <p>${o.sub}</p>
+    <p class="gain">+${g.gain} poäng${g.levelUp?` · Ny nivå: ${g.levelUp}!`:""}</p>
+    ${o.best?`<p class="muted small">${o.best}</p>`:""}
+  </div>
+  ${o.missed&&o.missed.length?`<section><h2 class="h2">Det här kan du repetera</h2><ul class="review">${o.missed.map(m=>`<li><span>${fmt(m.q)}</span><b>${fmt(m.a)}</b></li>`).join("")}</ul></section>`:""}
+  <div class="row"><button class="btn primary" data-act="again">${o.againLabel||"Spela igen"}</button>${o.missed&&o.missed.length&&o.missedAgain?`<button class="btn" data-act="missedAgain">Öva på de missade</button>`:""}<button class="btn" data-act="home">Till menyn</button></div></div>`);
+}
+
+/* ---------- Flervalsfrågor ---------- */
+const prep=q=>{const opts=shuffle([q.a,...q.w]);return Object.assign({},q,{opts,ci:opts.indexOf(q.a)})};
+function optsHTML(q,picked){
+  return q.opts.map((o,k)=>{
+    let cls="opt",mark=String.fromCharCode(65+k);
+    if(picked!=null){
+      if(k===q.ci){cls+=" correct";mark="✓"}
+      else if(k===picked){cls+=" wrong";mark="✗"}
+      else cls+=" dim";
+    }
+    return `<button class="${cls}" data-act="pick" data-i="${k}"${picked!=null?" disabled":""}><b>${mark}</b><span>${fmt(o)}</span></button>`;
+  }).join("");
+}
+function fbHTML(q,picked){
+  const ok=picked===q.ci;
+  return `<div class="fb ${ok?"ok":"no"}" role="status"><strong>${ok?"Rätt!":picked===-1?"Tiden gick ut.":"Inte riktigt."}</strong>${ok?"":`<span>Rätt svar: ${fmt(q.a)}</span>`}${q.e?`<span>${fmt(q.e)}</span>`:""}</div>`;
+}
+function mcqKeys(getPicked,pick,next){
+  return e=>{
+    const n="1234".indexOf(e.key),l=e.key.length===1?"abcd".indexOf(e.key.toLowerCase()):-1,k=n>=0?n:l;
+    if(getPicked()==null&&k>=0){pick({dataset:{i:k}});return}
+    if(getPicked()!=null&&e.key==="Enter"&&e.target.tagName!=="BUTTON")next();
+  };
+}
+
+/* ---------- Plugga (flashcards) ---------- */
+function cardsGame(){
+  const deck=shuffle(pool(TERMS)),total=deck.length;
+  let queue=deck.slice(),known=0,flipped=false,rev=false;
+  const draw=()=>{
+    if(!queue.length){
+      results({title:"Plugga",big:`${known}/${total}`,sub:"kort klarade. Bra jobbat!",stars:3,xp:known*2,again:cardsGame});
+      return;
+    }
+    const c=queue[0];
+    const front=rev?`<div class="hint">Förklaring</div><div class="def">${fmt(c.def)}</div>`:`<div class="hint">Begrepp</div><div class="big-t">${fmt(c.term)}</div>`;
+    const back=rev?`<div class="hint">Begrepp</div><div class="big-t">${fmt(c.term)}</div>`:`<div class="hint">Förklaring</div><div class="def">${fmt(c.def)}</div>`;
+    show(`<div class="wrap">${top("Plugga",`<span class="pill">${known}/${total} kan</span>`)}
+    <div class="bar"><i style="width:${known/total*100}%"></i></div>
+    ${tag(c.t)}
+    <button class="flip${flipped?" is-flipped":""}" data-act="flip" style="--c:var(--t-${c.t})" aria-label="Vänd kortet. ${flipped?"Visar baksidan":"Visar framsidan"}">
+      <span class="flip-in"><span class="face front" aria-hidden="${flipped}">${front}<span class="hint">Tryck för att vända</span></span><span class="face back" aria-hidden="${!flipped}">${back}</span></span>
+    </button>
+    <div class="row"><button class="btn" data-act="again">Kan inte än</button><button class="btn primary" data-act="got">Jag kan den!</button></div>
+    <button class="back" data-act="dir" style="align-self:center">${rev?"Visa begrepp först":"Visa förklaring först"}</button></div>`);
+  };
+  begin({home,
+    flip(){flipped=!flipped;draw()},
+    got(){known++;queue.shift();flipped=false;draw()},
+    again(){queue.push(queue.shift());flipped=false;draw()},
+    dir(){rev=!rev;flipped=false;draw()}
+  },e=>{
+    if(e.key===" "&&e.target.tagName!=="BUTTON"){e.preventDefault();H.flip()}
+    if(e.key==="ArrowRight")H.got();
+    if(e.key==="ArrowLeft")H.again();
+  });
+  draw();
+}
+
+/* ---------- Quiz ---------- */
+function quizGame(custom){
+  const qs=(custom||shuffle(pool(Q)).slice(0,10)).map(prep),total=qs.length;
+  let i=0,score=0,picked=null;const missed=[];
+  const draw=()=>{
+    const q=qs[i];
+    show(`<div class="wrap">${top("Quiz",`<span class="pill">${i+1}/${total}</span>`)}
+    <div class="bar"><i style="width:${i/total*100}%"></i></div>
+    <div class="qcard">${tag(q.t)}<h2>${fmt(q.q)}</h2></div>
+    <div class="opts">${optsHTML(q,picked)}</div>
+    <div aria-live="polite">${picked!=null?fbHTML(q,picked):""}</div>
+    ${picked!=null?`<button class="btn primary" id="next" data-act="next">${i+1<total?"Nästa fråga":"Se resultat"}</button>`:""}</div>`);
+    const n=document.getElementById("next");if(n)n.focus();
+  };
+  const finish=()=>{
+    const p=score/total,st=starsFor(p);
+    const nb=custom?false:setBest("quiz",score);
+    results({title:"Quiz",big:`${score}/${total}`,sub:cheer(st),stars:st,xp:score*10,
+      best:custom?"":(nb?"Nytt rekord!":`Ditt rekord: ${save.best.quiz||0}/10`),
+      missed:missed.map(q=>({q:q.q,a:q.a})),again:()=>quizGame(),missedAgain:()=>quizGame(missed)});
+  };
+  const pick=el=>{
+    if(picked!=null)return;
+    picked=+el.dataset.i;
+    if(picked===qs[i].ci)score++;else missed.push(qs[i]);
+    draw();
+  };
+  const next=()=>{if(picked==null)return;i++;picked=null;if(i>=total)finish();else draw()};
+  begin({home,pick,next},mcqKeys(()=>picked,pick,next));
+  draw();
+}
+
+/* ---------- Överlevnad ---------- */
+function survivalGame(){
+  const TL=20;
+  let lives=3,score=0,streak=0,right=0,bestS=0,picked=null,left=TL,queue=[],q;const missed=[];
+  const nextQ=()=>{if(!queue.length)queue=shuffle(pool(Q));return prep(queue.pop())};
+  const draw=()=>{
+    const mult=1+Math.floor(streak/3);
+    show(`<div class="wrap">${top("Överlevnad",`<span class="pill hearts" aria-label="${lives} liv kvar">${"♥".repeat(lives)+"♡".repeat(3-lives)}</span><span class="pill">${score} p</span>`)}
+    <div class="bar${left<5&&picked==null?" low":""}" id="tbar"><i id="tb" style="width:${picked==null?left/TL*100:0}%"></i></div>
+    <div class="qcard">${tag(q.t)}<h2>${fmt(q.q)}</h2>${streak>=3?`<span class="combo">${streak} rätt i rad · x${mult} poäng</span>`:""}</div>
+    <div class="opts">${optsHTML(q,picked)}</div>
+    <div aria-live="polite">${picked!=null?fbHTML(q,picked):""}</div>
+    ${picked!=null?`<button class="btn primary" id="next" data-act="next">${lives>0?"Nästa fråga":"Se resultat"}</button>`:""}</div>`);
+    const n=document.getElementById("next");if(n)n.focus();
+  };
+  const pick=el=>{
+    if(picked!=null)return;
+    picked=+el.dataset.i;
+    if(picked===q.ci){score+=10*(1+Math.floor(streak/3));streak++;right++;bestS=Math.max(bestS,streak)}
+    else{lives--;streak=0;missed.push(q)}
+    draw();
+  };
+  const finish=()=>{
+    const nb=setBest("survival",score);
+    results({title:"Överlevnad",big:String(score),sub:`${right} rätt svar. Längsta serie: ${bestS}.`,stars:score>=150?3:score>=80?2:score>=30?1:0,xp:score,
+      best:nb?"Nytt rekord!":`Ditt rekord: ${save.best.survival||0} poäng`,
+      missed:missed.slice(0,8).map(m=>({q:m.q,a:m.a})),again:survivalGame});
+  };
+  const next=()=>{if(picked==null)return;if(lives<=0)return finish();q=nextQ();picked=null;left=TL;draw()};
+  begin({home,pick,next},mcqKeys(()=>picked,pick,next));
+  q=nextQ();draw();
+  every(()=>{
+    if(picked!=null)return;
+    left-=.1;
+    const b=document.getElementById("tb");
+    if(b){b.style.width=Math.max(0,left/TL*100)+"%";b.parentNode.classList.toggle("low",left<5)}
+    if(left<=0)pick({dataset:{i:-1}});
+  },100);
+}
+
+/* ---------- Sant eller falskt ---------- */
+function tfGame(){
+  let list=shuffle(pool(TF)),idx=0,time=60,locked=false,ok=0,bad=0,streak=0,bestS=0,over=false,fb=null;const missed=[];
+  const cur=()=>{if(idx>=list.length){list=shuffle(pool(TF));idx=0}return list[idx]};
+  const draw=()=>{
+    const s=cur();
+    show(`<div class="wrap">${top("Sant eller falskt",`<span class="pill" id="tl">${Math.ceil(time)} s</span><span class="pill">${ok} rätt</span>`)}
+    <div class="bar" id="tbar"><i id="tb" style="width:${time/60*100}%"></i></div>
+    <div class="qcard stmt${fb?(fb.right?" ok":" no"):""}">${tag(s.t)}<h2>${fmt(s.s)}</h2>
+      <div aria-live="polite">${fb?(fb.right?`<strong>✓ Rätt</strong>${streak>=3?` · ${streak} i rad`:""}`:`<strong>✗ Fel.</strong> Det är ${s.v?"sant":"falskt"}. ${fmt(s.e)}`):""}</div></div>
+    <div class="tfrow"><button class="btn tfb t" data-act="ans" data-v="1"${locked?" disabled":""}>✓ Sant</button><button class="btn tfb f" data-act="ans" data-v="0"${locked?" disabled":""}>✗ Falskt</button></div>
+    <p class="muted small" style="text-align:center">Tips: piltangenterna ← Falskt och → Sant</p></div>`);
+  };
+  const finish=()=>{
+    over=true;
+    const n=ok+bad,pct=n?Math.round(ok/n*100):0;
+    const nb=setBest("tf",ok);
+    results({title:"Sant eller falskt",big:String(ok),sub:`rätt av ${n} påståenden (${pct} %). Längsta serie: ${bestS}.`,stars:ok>=35?3:ok>=20?2:ok>=8?1:0,xp:ok*5,
+      best:nb?"Nytt rekord!":`Ditt rekord: ${save.best.tf||0} rätt`,
+      missed:missed.slice(0,8).map(m=>({q:m.s,a:(m.v?"Sant. ":"Falskt. ")+m.e})),again:tfGame});
+  };
+  const ans=el=>{
+    if(locked||over)return;
+    const s=cur(),v=el.dataset.v==="1",right=v===s.v;
+    locked=true;
+    if(right){ok++;streak++;bestS=Math.max(bestS,streak)}else{bad++;streak=0;missed.push(s)}
+    fb={right};draw();
+    later(()=>{if(over)return;idx++;locked=false;fb=null;draw()},right?500:1500);
+  };
+  begin({home,ans},e=>{if(e.key==="ArrowRight")ans({dataset:{v:"1"}});if(e.key==="ArrowLeft")ans({dataset:{v:"0"}})});
+  draw();
+  every(()=>{
+    if(over)return;
+    time-=.1;
+    const b=document.getElementById("tb"),t=document.getElementById("tl");
+    if(b){b.style.width=Math.max(0,time/60*100)+"%";b.parentNode.classList.toggle("low",time<10)}
+    if(t)t.textContent=Math.max(0,Math.ceil(time))+" s";
+    if(time<=0)finish();
+  },100);
+}
+
+/* ---------- Para ihop ---------- */
+function matchGame(){
+  const R=3;
+  let r=0,miss=0,pairs,L,Rr,done,sL=null,sR=null,busy=false,wrong=null;
+  const t0=Date.now();
+  const setup=()=>{pairs=shuffle(pool(TERMS)).slice(0,6);L=shuffle(pairs.map((_,i)=>i));Rr=shuffle(pairs.map((_,i)=>i));done=new Set();sL=sR=null;busy=false;wrong=null};
+  const tile=(side,i)=>{
+    const d=done.has(i),s=(side==="L"?sL:sR)===i,m=wrong&&(side==="L"?wrong[0]:wrong[1])===i;
+    const txt=side==="L"?fmt(pairs[i].term):fmt(pairs[i].def);
+    return `<button class="tile ${side==="L"?"term":""}${d?" done":""}${s?" sel":""}${m?" miss":""}" data-act="tile" data-s="${side}" data-i="${i}"${d?" disabled":""} aria-pressed="${s}">${txt}</button>`;
+  };
+  const draw=()=>{
+    show(`<div class="wrap">${top("Para ihop",`<span class="pill">Omgång ${r+1}/${R}</span><span class="pill" id="mt">${mm((Date.now()-t0)/1000)}</span><span class="pill">Fel ${miss}</span>`)}
+    <div class="bar"><i style="width:${done.size/pairs.length*100}%"></i></div>
+    <p class="muted small">Tryck på ett begrepp och sedan på rätt förklaring.</p>
+    <div class="match"><div class="col">${L.map(i=>tile("L",i)).join("")}</div><div class="col">${Rr.map(i=>tile("R",i)).join("")}</div></div></div>`);
+  };
+  const finish=()=>{
+    const secs=Math.round((Date.now()-t0)/1000);
+    const pts=Math.max(30,300-miss*15-Math.floor(secs/3));
+    const nb=setBest("match",pts);
+    results({title:"Para ihop",big:String(pts),sub:`${miss} fel på ${mm(secs)}`,stars:miss<=2?3:miss<=6?2:1,xp:pts/3,
+      best:nb?"Nytt rekord!":`Ditt rekord: ${save.best.match||0} poäng`,again:matchGame});
+  };
+  const clickTile=el=>{
+    if(busy)return;
+    const side=el.dataset.s,i=+el.dataset.i;
+    if(side==="L")sL=sL===i?null:i;else sR=sR===i?null:i;
+    if(sL!=null&&sR!=null){
+      if(sL===sR){
+        done.add(sL);sL=sR=null;draw();
+        if(done.size===pairs.length){busy=true;later(()=>{r++;if(r<R){setup();draw()}else finish()},700)}
+      }else{
+        miss++;busy=true;wrong=[sL,sR];draw();
+        later(()=>{sL=sR=null;busy=false;wrong=null;draw()},550);
+      }
+    }else draw();
+  };
+  begin({home,tile:clickTile});
+  setup();draw();
+  every(()=>{const t=document.getElementById("mt");if(t)t.textContent=mm((Date.now()-t0)/1000)},500);
+}
+
+/* ---------- Bygg formeln ---------- */
+function formulaGame(){
+  const list=shuffle(FORMULAS);
+  let i=0,pts=0,solved=0,f,chips,slots,tries,marks,state,msg;
+  const n=()=>f.re.length;
+  const setup=()=>{
+    f=list[i];
+    chips=shuffle([...f.re,...f.pr,...f.x]).map((label,k)=>({label,k}));
+    slots=Array(f.re.length+f.pr.length).fill(null);
+    tries=0;marks=null;state="play";msg="";
+  };
+  const slotHTML=s=>{
+    const c=slots[s];
+    const cls="slot"+(c!=null?(marks&&marks[s]?" "+marks[s]:" filled"):"");
+    return `<button class="${cls}" data-act="slot" data-s="${s}"${state!=="play"?" disabled":""} aria-label="${c!=null?chips[c].label:"Tom plats"}"><span>${c!=null?fmt(chips[c].label):"?"}</span></button>`;
+  };
+  const draw=()=>{
+    const left=[];for(let s=0;s<n();s++){if(s)left.push('<span class="op">+</span>');left.push(slotHTML(s))}
+    const right=[];for(let s=n();s<slots.length;s++){if(s>n())right.push('<span class="op">+</span>');right.push(slotHTML(s))}
+    const full=slots.every(x=>x!=null);
+    show(`<div class="wrap">${top("Bygg formeln",`<span class="pill">${i+1}/${list.length}</span><span class="pill">${pts} p</span>`)}
+    <div class="qcard"><h2>${esc(f.name)}</h2><p class="muted">${fmt(f.hint)}</p><p class="muted small">Till vänster om pilen står det som reagerar. Till höger står det som bildas. Ordningen på varje sida spelar ingen roll.</p></div>
+    <div class="eq"><div class="side">${left.join("")}</div><span class="op arr" aria-label="blir"></span><div class="side">${right.join("")}</div></div>
+    <div class="pool">${chips.map(c=>`<button class="cb" data-act="chip" data-c="${c.k}"${slots.includes(c.k)||state!=="play"?" disabled":""}><span>${fmt(c.label)}</span></button>`).join("")}</div>
+    <div aria-live="polite">${msg?`<div class="fb ${state==="ok"?"ok":"no"}" role="status">${msg}</div>`:""}</div>
+    ${state==="play"?`<button class="btn primary" data-act="check"${full?"":" disabled"}>Kolla formeln</button>`:`<button class="btn primary" data-act="next">${i+1<list.length?"Nästa formel":"Se resultat"}</button>`}</div>`);
+  };
+  const grp=(from,to,need)=>{
+    const rem=need.slice();
+    for(let s=from;s<to;s++){
+      const lab=chips[slots[s]].label,j=rem.indexOf(lab);
+      if(j>=0){rem.splice(j,1);marks[s]="ok"}else marks[s]="bad";
+    }
+  };
+  const reveal=()=>{
+    const used=new Set();slots=slots.map(()=>null);
+    const take=lab=>{const c=chips.find(c=>c.label===lab&&!used.has(c.k));used.add(c.k);return c.k};
+    f.re.forEach((lab,s)=>{slots[s]=take(lab)});
+    f.pr.forEach((lab,s)=>{slots[n()+s]=take(lab)});
+    marks=slots.map(()=>"ok");
+  };
+  begin({home,
+    chip(el){
+      if(state!=="play")return;
+      const c=+el.dataset.c,e=slots.indexOf(null);
+      if(e<0||slots.includes(c))return;
+      slots[e]=c;if(marks)marks[e]=null;draw();
+    },
+    slot(el){
+      if(state!=="play")return;
+      const s=+el.dataset.s;
+      if(slots[s]==null)return;
+      slots[s]=null;if(marks)marks[s]=null;draw();
+    },
+    check(){
+      marks=slots.map(()=>null);
+      grp(0,n(),f.re);grp(n(),slots.length,f.pr);
+      if(marks.every(m=>m==="ok")){
+        pts+=[30,15,5][tries];solved++;state="ok";
+        msg=`<strong>Rätt!</strong>${tries?`<span>Det tog ${tries+1} försök.</span>`:""}`;
+      }else{
+        tries++;
+        if(tries>=3){reveal();state="fail";msg=`<strong>Rätt formel visas nu.</strong><span>Titta på den och prova nästa.</span>`}
+        else msg=`<strong>Inte riktigt.</strong><span>De röda ämnena hör inte hemma på den sidan (ordningen spelar ingen roll). Tryck på dem för att ta bort dem. Försök ${tries} av 3.</span>`;
+      }
+      draw();
+    },
+    next(){
+      i++;
+      if(i>=list.length){
+        const nb=setBest("formula",pts);
+        results({title:"Bygg formeln",big:String(pts),sub:`${solved} av ${list.length} formler rätt`,stars:solved>=5?3:solved>=4?2:solved>=2?1:0,xp:pts,
+          best:nb?"Nytt rekord!":`Ditt rekord: ${save.best.formula||0} poäng`,again:formulaGame});
+      }else{setup();draw()}
+    }
+  });
+  setup();draw();
+}
+
+/* ---------- Startsida ---------- */
+const ICONS={
+  cards:'<rect x="3" y="7" width="14" height="12" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v9"/>',
+  quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7"/><path d="M12 17v.01"/>',
+  survival:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  tf:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
+  match:'<circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><path d="M9 12h6"/>',
+  formula:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>'
+};
+const MODES=[
+  {id:"cards",name:"Plugga",desc:"Vänd kort och sortera ut det du redan kan.",run:cardsGame},
+  {id:"quiz",name:"Quiz",desc:"10 frågor med förklaring efter varje svar.",run:()=>quizGame(),best:()=>save.best.quiz!=null?`Ditt rekord: ${save.best.quiz}/10`:""},
+  {id:"survival",name:"Överlevnad",desc:"Tre liv och 20 sekunder per fråga. Hur långt kommer du?",run:survivalGame,best:()=>save.best.survival?`Ditt rekord: ${save.best.survival} poäng`:""},
+  {id:"tf",name:"Sant eller falskt",desc:"60 sekunder. Svara på så många du hinner.",run:tfGame,best:()=>save.best.tf?`Ditt rekord: ${save.best.tf} rätt`:""},
+  {id:"match",name:"Para ihop",desc:"Matcha begrepp med rätt förklaring, tre omgångar.",run:matchGame,best:()=>save.best.match?`Ditt rekord: ${save.best.match} poäng`:""},
+  {id:"formula",name:"Bygg formeln",desc:"Sätt ihop reaktionsformler av rätt ämnen.",run:formulaGame,best:()=>save.best.formula?`Ditt rekord: ${save.best.formula} poäng`:""}
+];
+const LOGO='<svg class="mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 4l17.3 10v20L24 44 6.7 34V14z"/><path d="M24 10l12.1 7M36.1 31L24 38M11.9 31V17" stroke-width="2.5"/></svg>';
+
+function homeHTML(){
+  const r=rankInfo(save.xp);
+  return `<div class="wrap">
+  <header class="brand">${LOGO}<div><h1>Kemikampen</h1><p>Livets kemi: fotosyntes, näringsämnen, vitaminer och mineraler</p></div></header>
+  <div class="rankbar"><div class="rk"><b>${r.name}</b><span>${save.xp} poäng</span></div><div class="bar"><i style="width:${Math.round(r.pct*100)}%"></i></div><small>${r.next?`${r.toNext} poäng kvar till ${r.next}`:"Du har nått högsta nivån!"}</small></div>
+  <section><h2 class="h2">Vad vill du träna på?</h2>
+    <div class="chips">${TOPICS.map(t=>`<button class="chip" style="--c:var(--t-${t.id})" data-act="topic" data-t="${t.id}" aria-pressed="${sel.has(t.id)}"><i></i>${esc(t.name)}</button>`).join("")}</div>
+    <p class="muted small" style="margin-top:8px">${pool(Q).length} frågor · ${pool(TF).length} påståenden · ${pool(TERMS).length} begrepp i de valda ämnena</p></section>
+  <section><h2 class="h2">Välj spel</h2>
+    <div class="modes">${MODES.map(m=>`<button class="mode" data-act="play" data-m="${m.id}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[m.id]}</svg></span><h3>${m.name}</h3><p>${m.desc}</p>${m.best&&m.best()?`<small>${m.best()}</small>`:"<small></small>"}</button>`).join("")}</div>
+    ${m_note()}</section>
+  <p class="foot">Gjord för att träna på det viktigaste i Livets kemi. Bygger på Enkel Kemi 7–9 del 2 (Tengnäs Läromedel). Dina poäng och rekord sparas bara i den här webbläsaren.</p></div>`;
+}
+function m_note(){return `<p class="muted small" style="margin-top:10px">Formelspelet använder alltid alla ämnen.</p>`}
+
+function home(){
+  begin({home,
+    topic(el){
+      const id=el.dataset.t;
+      if(sel.has(id)){if(sel.size>1)sel.delete(id)}else sel.add(id);
+      show(homeHTML());
+      const b=app.querySelector(`[data-t="${id}"]`);if(b)b.focus();
+    },
+    play(el){const m=MODES.find(x=>x.id===el.dataset.m);if(m)m.run()}
+  });
+  show(homeHTML());
+}
+home();
+})();
+</script>
+
+</html>
